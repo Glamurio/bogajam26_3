@@ -2,1242 +2,996 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Banners</title>
+  <title>Skip Skins</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <style type="text/css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body {
+      width: 100%;
+      height: 100%;
       overflow: hidden;
-      margin: 0 !important;
-      padding: 0 !important;
+      background: transparent;
     }
 
-    #overlay-container {
-      width: 100vw;
-      height: 100vh;
-      position: relative;
+    #floating-skin {
+      position: absolute;
+      cursor: pointer;
+      z-index: 50;
+      display: none;
+      transition: filter 0.15s;
+    }
+    #floating-skin:hover { filter: brightness(1.2) drop-shadow(0 0 6px rgba(255,255,255,0.3)); }
+
+    .skin-btn {
+      display: inline-block;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
     }
 
-    .dog {
-      background-image: url('./images/dog.jpeg');
-      background-size: cover;
-      background-position: left -185px center;
-      background-repeat: no-repeat;
+    #badge {
+      position: fixed;
+      top: 8px;
+      left: 8px;
+      background: rgba(0,0,0,0.55);
+      color: #ccc;
+      font: 11px/1 Segoe UI, Tahoma, sans-serif;
+      padding: 5px 10px;
+      border-radius: 3px;
+      z-index: 60;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    #badge:hover { background: rgba(0,0,0,0.75); color: #fff; }
+
+    #equipped-skip {
+      position: fixed;
+      bottom: 16px;
+      right: 12px;
+      z-index: 55;
+      cursor: pointer;
+      display: none;
+    }
+    #equipped-skip:hover { filter: brightness(1.2); }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      font-family: Segoe UI, Tahoma, sans-serif;
+    }
+    .overlay.show { display: flex; }
+
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
     }
 
-    .cat {
-      background-image: url('./images/cat.png');
-      background-size: cover;
-      background-position: right -184px center;
-      background-repeat: no-repeat;
+    .modal-buttons button {
+      font: 13px/1 Segoe UI, Tahoma, sans-serif;
+      padding: 8px 18px;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 1px solid #555;
+      background: #2a2a3a;
+      color: #ddd;
+      transition: background 0.15s;
     }
+    .modal-buttons button:hover { background: #3a3a4e; }
 
-    .cat2 {
-      background-image: url('./images/cat2.png');
-      background-size: cover;
-      background-position: right -415px center;
-      background-repeat: no-repeat;
+    .modal-buttons button.green {
+      background: #2d6a30;
+      border-color: #3a8a3e;
+      color: #fff;
     }
+    .modal-buttons button.green:hover { background: #358438; }
 
-    .monkey {
-      background-image: url('./images/monkey.jpg');
-      background-size: cover;
-      background-position: right -305px center;
-      background-repeat: no-repeat;
-    }
-
-    .hotdog {
-      background-image: url('./images/hotdog.jpg');
-      background-size: cover;
-      background-position: center center;
-      background-repeat: no-repeat;
-    }
-
-    .pyramid {
-      background-image: url('./images/pyramid.jpg');
-      background-size: cover;
-      background-position: right -75px center;
-      background-repeat: no-repeat;
-    }
-
-    .granny {
-      background-image: url('./images/granny.png');
-      background-size: cover;
-      background-repeat: no-repeat;
-    }
-
-    .granny2 {
-      background-image: url('./images/granny2.png');
-      background-size: cover;
-      background-repeat: no-repeat;
+    #collection-box {
+      background: #1e1e2a;
+      border: 1px solid #444;
+      border-radius: 8px;
+      padding: 20px 24px;
+      width: 560px;
+      max-width: 92vw;
+      max-height: 85vh;
+      color: #ddd;
+      overflow-y: auto;
     }
     
-    #banner-container {
-      display: flex;
-      justify-content: space-between;
-      width: 100%;
-      height: 100%;
-    }
-
-    .banner {
-      box-sizing: border-box;
-      height: 100%;
-      width: 180px;
-      box-shadow: 0 0 10px rgba(0,0,0,0.5);
-      display: none;
-      position: relative;
-      cursor: pointer;
-      z-index: 2;
-      overflow: hidden;
-      font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-      background-color: #111;
-    }
-
-    .banner.show {
-      display: block;
-    }
-
-    .banner-photo {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    .banner-content-mid {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      background: linear-gradient(180deg, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0) 100%);
-      padding: 28px 12px 32px;
-      z-index: 1;
-      text-align: center;
-    }
-
-    .banner-content-mid strong {
-      display: block;
-      color: white;
-      font-size: 17px;
-      font-weight: 700;
-      line-height: 1.2;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.6);
-      letter-spacing: -0.2px;
-    }
-
-    .banner-content-mid p {
-      color: rgba(255, 255, 255, 0.85);
-      font-size: 11px;
-      font-weight: 400;
-      margin-top: 4px;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.5);
-    }
-
-    .banner-btn {
-      position: absolute;
-      bottom: 50px;
-      left: 10px;
-      right: 10px;
-      width: auto;
-      padding: 8px 0;
-      font-size: 13px;
-      font-weight: bold;
-      text-align: center;
-      color: white;
-      border-radius: 20px;
-      background: linear-gradient(180deg, #ff5533, #cc2200);
-      text-shadow: 0 1px 1px rgba(0,0,0,0.4);
-      z-index: 1;
-      cursor: pointer;
-    }
-
-    .banner-close {
-      position: absolute;
-      top: 6px;
-      right: 6px;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.55);
-      color: white;
-      font-size: 13px;
-      font-weight: bold;
-      line-height: 22px;
-      text-align: center;
-      cursor: pointer;
-      z-index: 3;
-      border: none;
-      font-family: 'Arial', sans-serif;
-    }
-
-    #fake-popup {
-      display: none;
-      flex-direction: column;
-      box-sizing: border-box;
-      position: absolute;
-      top: 12px;
-      left: 20px;
-      right: 20px;
-      bottom: 12px;
-      border: 2px solid #555;
-      box-shadow: 4px 4px 16px rgba(0,0,0,0.6);
-      z-index: 10;
-      font-family: 'Tahoma', 'Segoe UI', sans-serif;
-      background: #f1f1f1;
-      overflow: hidden;
-    }
-
-    #fake-popup.show {
-      display: flex;
-    }
-
-    .popup-chrome {
-      background: linear-gradient(180deg, #e8e6e2, #d4d0c8);
-      border-bottom: 1px solid #aaa;
-      flex-shrink: 0;
-    }
-
-    .popup-title-bar {
+    #collection-box h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: linear-gradient(180deg, #0a246a, #3a6ea5);
-      color: white;
-      padding: 2px 4px;
-      font-size: 12px;
-      font-weight: bold;
     }
+    #collection-box h2 span { font-size: 12px; color: #888; font-weight: 400; }
 
-    .popup-title-bar .popup-close {
-      background: #c04040;
-      color: white;
-      border: 1px outset #ddd;
-      font-size: 11px;
-      padding: 0 4px;
-      cursor: pointer;
-      font-weight: bold;
-      font-family: 'Tahoma', sans-serif;
-    }
-
-    .popup-address-bar {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 6px;
-      font-size: 11px;
-      color: #333;
-    }
-
-    .popup-address-bar span {
-      flex: 1;
-      background: white;
-      border: 1px inset #aaa;
-      padding: 1px 4px;
-      font-family: 'Courier New', monospace;
-      font-size: 11px;
-      color: #333;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
-
-    .popup-body {
-      flex: 1;
-      overflow-y: auto;
-      background: white;
-      padding: 12px 16px;
-      font-size: 13px;
-      color: #222;
-      line-height: 1.5;
-      overflow-x: hidden;
-    }
-
-    .popup-body h2 {
+    .close-x {
       font-size: 18px;
-      color: #0a246a;
-      margin: 0 0 8px 0;
-      font-family: 'Comic Sans MS', cursive, sans-serif;
-    }
-
-    .popup-body .hero-img {
-      width: 100%;
-      height: 140px;
-      margin: 8px 0;
-      border: 1px solid #ccc;
-      background-position: top -78px center;
-    }
-    .popup-body .hero-img.cat {
-      background-position: top -260px center
-    }
-
-    .popup-body p {
-      margin: 6px 0;
-    }
-
-    .popup-body .popup-btn {
-      display: inline-block;
-      margin-top: 10px;
-      padding: 6px 20px;
-      background: linear-gradient(180deg, #ff6633, #cc3300);
-      color: white;
-      font-weight: bold;
-      font-size: 13px;
-      border: none;
+      color: #888;
       cursor: pointer;
-      text-shadow: 0 1px 1px rgba(0,0,0,0.3);
+      padding: 0 4px;
+    }
+    .close-x:hover { color: #fff; }
+
+    #skin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px;
     }
 
-    .popup-body .fine-print {
-      margin-top: 12px;
-      font-size: 9px;
-      color: #999;
-    }
-
-    .popup-body .dont-show {
-      margin-top: 10px;
-      font-size: 11px;
-      color: #666;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .popup-body .dont-show label {
-      cursor: pointer;
-    }
-
-    #grandma-chat .chat-bubble a.skip-link {
-      color: #3366cc;
-      text-decoration: underline;
-      cursor: pointer;
-    }
-
-    .popup-statusbar {
-      background: #ece9d8;
-      border-top: 1px solid #aaa;
-      padding: 1px 6px;
-      font-size: 10px;
-      color: #555;
-      flex-shrink: 0;
-    }
-
-    #warning-overlay {
-      display: none;
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.45);
-      z-index: 5;
-      align-items: center;
-      justify-content: center;
-    }
-
-    #warning-overlay.show {
-      display: flex;
-    }
-
-    #warning-dialog {
-      background: #ece9d8;
-      border: 2px outset #fff;
-      box-shadow: 3px 3px 10px rgba(0,0,0,0.5);
-      font-family: 'Tahoma', 'Segoe UI', sans-serif;
-      width: 340px;
-      user-select: none;
-    }
-
-    #warning-dialog .warning-title-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: linear-gradient(180deg, #0a246a, #3a6ea5);
-      color: white;
-      padding: 3px 5px;
-      font-size: 12px;
-      font-weight: bold;
-    }
-
-    #warning-dialog .warning-body {
-      padding: 16px 20px 8px;
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-    }
-
-    #warning-dialog .warning-icon {
-      font-size: 32px;
-      flex-shrink: 0;
-      line-height: 1;
-    }
-
-    #warning-dialog .warning-text {
-      font-size: 12px;
-      color: #222;
-      line-height: 1.45;
-    }
-
-    #warning-dialog .warning-footer {
-      display: flex;
-      justify-content: center;
-      padding: 0 20px 14px;
-    }
-
-    #warning-dialog .warning-ok {
-      padding: 3px 28px;
-      font-size: 12px;
-      font-family: 'Tahoma', sans-serif;
-      cursor: pointer;
-      border: 2px outset #ddd;
-      background: #ece9d8;
-    }
-
-    #warning-dialog .warning-ok:active {
-      border-style: inset;
-    }
-
-    #resume-countdown {
+    .skin-cell {
+      background: #15151f;
+      border: 1px solid #333;
+      border-radius: 6px;
+      padding: 12px 8px 10px;
+      text-align: center;
+      min-height: 72px;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 6px;
-      font-family: 'Tahoma', 'Segoe UI', sans-serif;
-      color: white;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+    }
+    .skin-cell.locked { opacity: 0.35; }
+    .skin-cell.just-unlocked {
+      animation: pop-in 0.4s ease-out;
+      border-color: #f0c040;
+    }
+    @keyframes pop-in {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.08); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    #equip-prompt {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 13px;
+      color: #ccc;
+    }
+    #equip-prompt span { color: #f0c040; }
+    #equip-prompt .modal-buttons { margin-top: 10px; }
+    .skin-cell .skin-label { font-size: 10px; color: #888; }
+
+    .skin-cell .equip-btn {
+      font: 10px/1 Segoe UI, Tahoma, sans-serif;
+      padding: 4px 12px;
+      border-radius: 3px;
+      cursor: pointer;
+      border: 1px solid #555;
+      background: #2a2a3a;
+      color: #aaa;
+    }
+    .skin-cell .equip-btn:hover { background: #3a3a4e; color: #ddd; }
+    
+    .skin-cell .equip-btn.equipped {
+      background: #2d6a30;
+      border-color: #3a8a3e;
+      color: #cfc;
+      cursor: default;
+    }
+    .skin-cell.locked .equip-btn { display: none; }
+
+    #premium-box {
+      background: #1e1e2a;
+      border: 1px solid #444;
+      border-radius: 8px;
+      padding: 24px 28px;
+      width: 380px;
+      max-width: 90vw;
+      color: #ddd;
+      text-align: center;
+      font-size: 13px;
+    }
+    #premium-box h2 { font-size: 16px; color: #fff; margin-bottom: 8px; }
+    #premium-box .sub { color: #888; margin-bottom: 16px; line-height: 1.5; }
+
+    #pay-error {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #c44;
+      min-height: 16px;
     }
 
-    #resume-countdown.hidden {
+    #free-box {
+      background: #1e1e2a;
+      border: 1px solid #444;
+      border-radius: 8px;
+      padding: 24px 28px;
+      width: 380px;
+      max-width: 90vw;
+      color: #ddd;
+      text-align: center;
+      font-size: 13px;
+    }
+    #free-box h2 { font-size: 15px; color: #fff; margin-bottom: 8px; }
+    #free-box p { color: #999; margin-bottom: 14px; line-height: 1.5; }
+
+    #congrats-overlay {
       display: none;
-    }
-
-    #resume-text {
-      font-size: 15px;
-    }
-
-    #resume-number {
-      font-size: 48px;
-      font-weight: bold;
-    }
-
-    #grandma-chat {
-      display: none;
-      flex-direction: column;
-      position: absolute;
-      bottom: 0;
-      right: 0;
-      width: 400px;
-      height: 200px;
-      border: 2px solid #888;
-      box-shadow: 0 0 10px rgba(0,0,0,0.5);
-      z-index: 3;
-      font-family: 'Tahoma', 'Segoe UI', sans-serif;
-      background: white;
-      overflow: hidden;
-    }
-
-    #grandma-chat.show {
-      display: flex;
-    }
-
-    #grandma-chat .chat-title-bar {
-      background: linear-gradient(180deg, #3b7dd8, #2058a6);
-      color: white;
-      font-size: 11px;
-      font-weight: bold;
-      padding: 3px 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-shrink: 0;
-    }
-
-    #grandma-chat .close {
-      font-size: 11px;
-      background: #c04040;
-      color: white;
-      padding: 1px 5px;
-      font-weight: bold;
-      font-family: 'Tahoma', sans-serif;
-      border: 1px outset #ddd;
-      cursor: pointer;
-    }
-
-    #grandma-chat .chat-body {
-      display: flex;
-      flex: 1;
-      overflow: hidden;
-    }
-
-    #grandma-chat .chat-photo {
-      width: 180px;
-      flex-shrink: 0;
-      background-size: cover;
-      background-position: center;
-      border-right: 1px solid #ccc;
-    }
-
-    #grandma-chat .chat-right {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    #grandma-chat .chat-status {
-      font-size: 10px;
-      color: #666;
-      padding: 2px 8px;
-      background: #eee;
-      border-bottom: 1px solid #ccc;
-      flex-shrink: 0;
-    }
-
-    #grandma-chat .chat-status .online-dot {
-      color: #4caf50;
-    }
-
-    #grandma-chat .chat-messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 6px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 11px;
-      color: #333;
-      background: #fafafa;
-    }
-
-    #grandma-chat .chat-bubble {
-      background: #e8e0f0;
-      border-radius: 8px 8px 8px 2px;
-      padding: 5px 8px;
-      max-width: 90%;
-      line-height: 1.35;
-      word-wrap: break-word;
-      align-self: flex-start;
-    }
-
-    #grandma-chat .chat-bubble.user {
-      background: #d0e8ff;
-      border-radius: 8px 8px 2px 8px;
-      align-self: flex-end;
-    }
-
-    #grandma-chat .chat-input-area {
-      display: flex;
-      border-top: 1px solid #ccc;
-      flex-shrink: 0;
-    }
-
-    #grandma-chat .chat-input-area input {
-      flex: 1;
-      border: none;
-      padding: 5px 8px;
-      font-size: 11px;
-      font-family: 'Tahoma', sans-serif;
-      outline: none;
-    }
-
-    #grandma-chat .chat-input-area button {
-      padding: 5px 6px;
-      font-size: 10px;
-      background: linear-gradient(180deg, #ff6633, #cc3300);
-      color: white;
-      border: none;
-      cursor: pointer;
-      font-family: 'Tahoma', sans-serif;
-      font-weight: bold;
-    }
-
-    #skip {
-      position: absolute;
-      right: 0px;
-      bottom: 20px;
-      padding: 10px 18px;
-      font-size: 1.2rem;
-      border-radius: 4px 0 0 4px;
-      color: white;
-      cursor: pointer;
-      overflow: hidden;
-      background: rgba(0, 0, 0, 0.6);
-      border: 1px solid black;
-      border-right-width: 0;
-      pointer-events: none;
-      opacity: 0.7;
-      --progress: 0%;
-      z-index: 1;
-    }
-
-    #skip::before {
-      content: "";
-      position: absolute;
+      position: fixed;
       inset: 0;
-      width: var(--progress);
-      background: rgba(0, 255, 100, 0.35);
-      transition: width 0.1s linear;
-      z-index: 0;
+      background: rgba(0,0,0,0.8);
+      z-index: 250;
+      align-items: center;
+      justify-content: center;
+      font-family: Segoe UI, Tahoma, sans-serif;
+    }
+    #congrats-overlay.show { display: flex; }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 300;
     }
 
-    #skip span {
+    #congrats-content {
       position: relative;
       z-index: 1;
+      text-align: center;
+      color: #fff;
+    }
+
+    #congrats-content h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      animation: congrats-pulse 0.6s ease-out;
+    }
+    @keyframes congrats-pulse {
+      0% { transform: scale(0.3); opacity: 0; }
+      60% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    #congrats-skin-name {
+      font-size: 16px;
+      color: #f0c040;
+      margin-bottom: 24px;
+    }
+
+    #congrats-skin-preview {
+      display: inline-block;
+      padding: 20px 32px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 8px;
+      margin-bottom: 20px;
+      animation: congrats-pulse 0.6s ease-out 0.15s both;
+    }
+
+    #congrats-wait {
+      font-size: 12px;
+      color: #888;
+      margin-top: 8px;
+    }
+
+    #milestone-toast {
+      display: none;
+      position: fixed;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2d6a30;
+      color: #dfd;
+      font: 12px/1 Segoe UI, Tahoma, sans-serif;
+      padding: 8px 18px;
+      border-radius: 4px;
+      z-index: 300;
+      border: 1px solid #3a8a3e;
     }
   </style>
 </head>
-
 <body>
-  <div id="overlay-container">
-    <button id="skip">
-      <span>Skip in 3</span>
-    </button>
 
-    <div id="warning-overlay">
-      <div id="warning-dialog">
-        <div class="warning-title-bar">
-          <span>Attention</span>
-        </div>
-        <div class="warning-body">
-          <div class="warning-icon">⚠️</div>
-          <div class="warning-text">Please keep the window the ad is playing in active at all times.</div>
-        </div>
-        <div class="warning-footer">
-          <button class="warning-ok">OK</button>
-        </div>
-      </div>
-      <div id="resume-countdown" class="hidden">
-        <div id="resume-text">The video will resume in</div>
-        <div id="resume-number">3</div>
-      </div>
+  <div id="floating-skin"></div>
+  <div id="badge">Skins: 0/9</div>
+  <div id="equipped-skip"></div>
+  <div id="milestone-toast"></div>
+
+  <audio id="unlock-sound" src="./sounds/unlock.mp3" preload="auto"></audio>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <div id="congrats-overlay">
+    <div id="congrats-content">
+      <h1>Congratulations!</h1>
+      <div id="congrats-skin-name"></div>
+      <div id="congrats-skin-preview"></div>
+      <div id="congrats-wait"></div>
     </div>
+  </div>
 
-    <div id="fake-popup">
-      <div class="popup-chrome">
-        <div class="popup-title-bar">
-          <span id="popup-title">Loading...</span>
-          <div class="popup-close close">X</div>
-        </div>
-        <div class="popup-address-bar">
-          Address: <span id="popup-url">http://www.totally-legit-site.com</span>
-        </div>
-      </div>
-      <div class="popup-body" id="popup-body">
-      </div>
-      <div class="popup-statusbar">Done</div>
-    </div>
-
-    <!-- Literally have to name banners "panels" because real adblock was catching it lmao -->
-    <div id="banner-container">
-      <div class="banner left" id="leftPanel">
-        <div class="banner-close">✕</div>
-        <div class="banner-photo dog"></div>
-        <div class="banner-content-mid">
-          <strong>Single Dogs Near You</strong>
-          <p>They just want to be adopted.</p>
-        </div>
-        <div class="banner-btn">Search Now ▶</div>
-      </div>
-      
-      <div class="banner right" id="rightPanel">
-        <div class="banner-close">✕</div>
-        <div class="banner-photo monkey"></div>
-        <div class="banner-content-mid"></div>
-        <div class="banner-btn"></div>
-      </div>
-    </div>
-
-    <div id="grandma-chat">
-      <div class="chat-title-bar">
-        <span>💬 Single Grandmas Near You!</span>
-        <div class="close">X</div>
-      </div>
-      <div class="chat-body">
-        <div class="chat-photo"></div>
-        <div class="chat-right">
-          <div class="chat-status"><span class="online-dot">●</span> <span id="grandma-name">Grandma</span> is online</div>
-          <div class="chat-messages" id="grandma-messages"></div>
-          <div class="chat-input-area">
-            <input type="text" placeholder="Type a message..." id="grandma-input">
-            <button id="grandma-send">Send</button>
-          </div>
+  <div class="overlay" id="collection-overlay">
+    <div id="collection-box">
+      <h2>
+        Skip Button Skins <span id="collection-count">0/9</span>
+        <div class="close-x" id="close-collection">&times;</div>
+      </h2>
+      <div id="skin-grid"></div>
+      <div id="equip-prompt" style="display:none">
+        <div>Equip <span id="prompt-skin-name"></span>?</div>
+        <div class="modal-buttons">
+          <button class="green" id="equip-yes">Equip this skin</button>
+          <button id="equip-no">Maybe later</button>
         </div>
       </div>
     </div>
   </div>
 
-  <script type="text/javascript">
-    (function(window, document){
-      // Feature toggles
-      var features = {
-        // Renders the left banner and isn't technically necessary
-        leftBanner: true,
-        // Renders the right banner which DOES hide the skip button
-        // When you disable this & grandma chat, the scammer can literally just press the skip button
-        rightBanner: true,
-        // Renders the grandma chat
-        // Does hide the skip button, but the scammer can technically skip if he's fast
-        grandmaChat: true,
-        // The popup when you click on a banner
-        // When you disable this, it basically acts as having opted out of that banner
-        windowPopup: true
-      };
+  <div class="overlay" id="premium-overlay">
+    <div id="premium-box">
+      <h2>Premium Skins</h2>
+      <div class="sub">
+        Equip any skin, any time - just $4.99.<br>
+        We already have a payment method on file for this account.
+      </div>
+      <div class="modal-buttons">
+        <button class="green" id="pay-btn">Pay $4.99</button>
+        <button id="free-tier-btn">Use free version</button>
+      </div>
+      <div id="pay-error"></div>
+    </div>
+  </div>
 
-      var skipButton = document.getElementById('skip');
-      var skipText = skipButton.querySelector('span');
-      var leftPanel = document.getElementById('leftPanel');
-      var rightPanel = document.getElementById('rightPanel');
-      var fakePopup = document.getElementById('fake-popup');
-      var popupTitle = document.getElementById('popup-title');
-      var popupUrl = document.getElementById('popup-url');
-      var popupBody = document.getElementById('popup-body');
+  <div class="overlay" id="free-overlay">
+    <div id="free-box">
+      <h2>Free Tier</h2>
+      <p>
+        With the free version, you can equip a custom skip button
+        after unlocking at least 5 skins.<br>
+        Keep watching ads to find more!
+      </p>
+      <div class="modal-buttons">
+        <button id="close-free">Got it</button>
+      </div>
+    </div>
+  </div>
 
-      var popupIsOpen = false;
-      var adStarted = false;
-      var bannersPaused = false;
+  <script>
+    (function(window, document) {
 
-      var warningOverlay = document.getElementById('warning-overlay');
-      var warningIsOpen = false;
-
-      var grandmaChat = document.getElementById('grandma-chat');
-      var grandmaMessages = document.getElementById('grandma-messages');
-      var grandmaInput = document.getElementById('grandma-input');
-      var grandmaSend = document.getElementById('grandma-send');
-      var grandmaActive = false;
-
-      var grandmaProfiles = [
-        { name: 'Gertrude', image: './images/granny.png' },
-        { name: 'Ethel', image: './images/granny2.png' },
+      var skins = [
+        {
+          name: 'Classic',
+          build: function() {
+            var el = makeBtn('Skip');
+            css(el, {
+              font: '13px/1 Arial, sans-serif',
+              color: '#fff', background: '#444',
+              padding: '7px 16px',
+              border: '1px solid #666', borderRadius: '3px'
+            });
+            return el;
+          }
+        },
+        {
+          name: 'Bubblegum',
+          build: function() {
+            var el = makeBtn('Skip');
+            css(el, {
+              font: 'bold 15px/1 Comic Sans MS, cursive',
+              color: '#ff69b4', background: '#fff0f5',
+              padding: '8px 20px',
+              border: '2px dashed #ff69b4', borderRadius: '20px'
+            });
+            return el;
+          }
+        },
+        {
+          name: 'Terminal',
+          build: function() {
+            var el = makeBtn('> skip');
+            css(el, {
+              font: '12px/1 Consolas, Courier New, monospace',
+              color: '#0f0', background: '#0a0a0a',
+              padding: '6px 14px',
+              border: '1px solid #0f0'
+            });
+            return el;
+          }
+        },
+        {
+          name: 'Fancy',
+          build: function() {
+            var el = makeBtn('Skip');
+            css(el, {
+              font: 'italic 14px/1 Georgia, Times New Roman, serif',
+              color: '#f5e6c8',
+              background: 'linear-gradient(135deg, #2a1a0a, #4a2a10)',
+              padding: '9px 22px',
+              border: '1px solid #8a6a3a', borderRadius: '2px',
+              letterSpacing: '2px'
+            });
+            return el;
+          }
+        },
+        {
+          name: 'Danger',
+          build: function() {
+            var el = makeBtn('SKIP');
+            css(el, {
+              font: '14px/1 Impact, Arial Black, sans-serif',
+              color: '#fff', background: '#c00',
+              padding: '8px 24px',
+              border: '2px solid #ff4444',
+              letterSpacing: '3px',
+              borderRadius: '10px'
+            });
+            return el;
+          }
+        },
+        {
+          name: 'Arcade',
+          build: function() {
+            var el = makeBtn('SKIP');
+            css(el, {
+              fontFamily: 'Courier New, monospace',
+              fontSize: '14px', fontWeight: 'bold',
+              color: '#ff0', background: '#000',
+              padding: '6px 18px',
+              border: '3px solid #ff0',
+              textShadow: '0 0 6px #ff0', letterSpacing: '2px'
+            });
+            return el;
+          }
+        },
+        {
+          name: 'Basic',
+          build: function() {
+            var el = makeBtn('Skip');
+            css(el, {
+              font: '12px/1 Verdana, Geneva, sans-serif',
+              color: '#333',
+              background: 'linear-gradient(180deg, #f8f8f8, #ddd)',
+              padding: '6px 18px',
+              border: '1px solid #aaa', borderRadius: '3px',
+              boxShadow: '0 1px 2px rgba(0,0,0,0.15)'
+            });
+            return el;
+          }
+        },
+        {
+          name: 'Handwritten',
+          build: function() {
+            var el = makeBtn('skip');
+            css(el, {
+              font: 'italic 16px/1 Segoe Script, Comic Sans MS, cursive',
+              color: '#2a2a6a', background: '#ffffcc',
+              padding: '8px 16px',
+              border: '1px solid #cca', borderRadius: '1px',
+              boxShadow: '2px 2px 4px rgba(0,0,0,0.2)'
+            });
+            return el;
+          }
+        },
+        {
+          name: 'Brutalist',
+          build: function() {
+            var el = makeBtn('SKIP');
+            css(el, {
+              font: 'bold 11px/1 Courier New, monospace',
+              color: '#000', background: '#fff',
+              padding: '10px 20px',
+              border: '3px solid #000',
+              letterSpacing: '4px'
+            });
+            return el;
+          }
+        }
       ];
 
-      var grandmaNameEl = document.getElementById('grandma-name');
-      var grandmaPhoto = grandmaChat.querySelector('.chat-photo');
-
-      var grandmaLines = [
-        'Oh dear, I can\'t find my glasses again...',
-        'Would you like to come over for cookies?',
-        'Hello?? Is this thing working?',
-        'Do you know how to make the text bigger?',
-        'I just learned how to use emojis! 😊😊😊',
-        'Your grandfather says hello 👋',
-        'Are you eating enough, dear?',
-        'Did you get the sweater I knitted for you?',
-        'Where is the Google? I can\'t find the Google.',
-      ];
-      var grandmaLineIndex = 0;
-
-      function sendToParent(msg) {
-        window.top.postMessage(msg, '*');
+      function makeBtn(text) {
+        var el = document.createElement('div');
+        el.className = 'skin-btn';
+        el.textContent = text;
+        return el;
       }
 
-      // Skip button always works when clickable (cooldown finished)
-      skipButton.addEventListener('click', function() {
-        sendToParent({ type: 'success' });
-      });
-
-      var cooldownDuration = 3000;
-      var cooldownStart = null;
-      var cooldownRunning = false;
-
-      function startCooldown() {
-        if (skipActivated) return;
-        cooldownStart = Date.now();
-        cooldownRunning = true;
-        skipButton.style.pointerEvents = 'none';
-        skipButton.style.opacity = '0.7';
-        requestAnimationFrame(updateCooldown);
+      function css(el, props) {
+        for (var k in props) el.style[k] = props[k];
       }
 
-      function resetCooldown() {
-        if (skipActivated) return;
-        cooldownRunning = false;
-        skipButton.style.setProperty('--progress', '0%');
-        skipText.textContent = 'Skip in 3';
-        setTimeout(startCooldown, 300);
-      }
+      function rand(n) { return Math.floor(Math.random() * n); }
 
-      function updateCooldown() {
-        if (!cooldownRunning) return;
-        var elapsed = Date.now() - cooldownStart;
-        var progress = Math.min(elapsed / cooldownDuration, 1);
-        skipButton.style.setProperty('--progress', (progress * 100) + '%');
-        var secondsLeft = Math.ceil((cooldownDuration - elapsed) / 1000);
-        skipText.innerHTML = secondsLeft > 0 ? 'Skip in ' + secondsLeft : 'Skip Ad';
-        if (progress >= 1) {
-          cooldownRunning = false;
-          skipButton.style.pointerEvents = 'auto';
-          skipButton.style.opacity = '1';
-          return;
-        }
-        requestAnimationFrame(updateCooldown);
-      }
+      var unlocked = {};
+      var requiredUnlocks = 5;
+      var equippedIndex = -1;
+      var currentFloatingIndex = -1;
+      var adRunning = false;
+      var pendingEquipIndex = -1;
+      var driftAnim = null;
+      var justUnlockedIndex = -1;
 
-      function getRandomNumber(min, max) {
-        return Math.floor(Math.random() * (max - min) + min);
-      }
+      var floatingEl = document.getElementById('floating-skin');
+      var badgeEl = document.getElementById('badge');
+      var equippedEl = document.getElementById('equipped-skip');
+      var toastEl = document.getElementById('milestone-toast');
+      var unlockSound = document.getElementById('unlock-sound');
 
-      function pickOne(arr) {
-        return arr[Math.floor(Math.random() * arr.length)];
-      }
+      var collectionOverlay = document.getElementById('collection-overlay');
+      var premiumOverlay = document.getElementById('premium-overlay');
+      var freeOverlay = document.getElementById('free-overlay');
+      var equipPrompt = document.getElementById('equip-prompt');
+      var promptSkinName = document.getElementById('prompt-skin-name');
 
-      // Banner templates with image arrays and popup content
-      var bannerTemplates = [
-        {
-          images: ['dog'],
-          mid: '<strong>Single Dogs Near You</strong><p>Looking For Adoption</p>',
-          btn: 'Search Now ▶',
-          popup: {
-            title: 'SingleDogsNearYou.com - Find Your Perfect Pup!',
-              url: 'http://www.singledogsnearyou.com/results?zip=90210',
-            body: function(img) {
-              return '<h2>🐕 Your Perfect Match Is Waiting!</h2>'
-                + '<div class="hero-img ' + img + '"></div>'
-                + '<p><b>Congratulations!</b> Our patented PupMatch™ algorithm has identified <b>' + getRandomNumber(2, 14) + ' single dogs</b> in your area who are looking for love... and a forever home.</p>'
-                + '<p>Every dog on our platform has been pre-screened by a certified Dog Compatibility Specialist (DCS) using a rigorous 47-point evaluation system that measures tail wag frequency, treat motivation index, and belly rub receptiveness.</p>'
-                + '<p>Our most popular breeds this month include: Golden Retrievers who think they\'re lap dogs, Huskies who will argue with you about everything, and one very confident Chihuahua named Gerald who listed himself as "6 feet tall."</p>'
-                + '<p>⭐⭐⭐⭐⭐ <i>"I love smooching these puppies. Frankly, I\'d never trust someone who doesn\'t kiss their dog."</i> - Anonymous</p>'
-                + '<button class="popup-btn">View Dogs In Your Area ▶</button>'
-                + '<p class="fine-print">By clicking you agree to receive 47 emails per day about dogs. PupMatch™ compatibility scores are calculated by dogs and are not scientifically validated. All dogs shown may be cuter in person.</p>';
-            }
-          }
-        },
-        {
-          images: ['hotdog'],
-          mid: '<strong>Hot Single Dogs In Your Area!</strong><p>Stuff those buns</p>',
-          btn: 'Order Now ▶',
-          popup: {
-            title: 'HotDogsInYourArea.biz - Premium Wieners',
-              url: 'http://www.hotdogsinyourarea.biz/order?mustard=yes',
-            body: function(img) {
-              return '<h2>🌭 Hot Dogs So Good, They\'re Illegal (In 3 States)</h2>'
-                + '<div class="hero-img ' + img + '"></div>'
-                + '<p>Welcome to <b>HotDogsInYourArea.biz</b>, the internet\'s premier destination for artisanal, hand-crafted wieners made from only the finest mystery meats since 2003.</p>'
-                + '<p>Now serving: <b>The Mega Dog</b> - a hot dog inside a hot dog, wrapped in a hot dog bun, deep fried, and served on a slightly larger hot dog. Our food scientists spent <b>' + getRandomNumber(3, 11) + ' years</b> perfecting the dog-to-bun ratio.</p>'
-                + '<p>Also available: <b>The Infinity Dog</b> (a hot dog that is technically still being made and may never be finished).</p>'
-                + '<p>We are currently ranked <b>#1 on Yelp</b> in the "entertainment" category. Our health inspection score is a number, and we are proud of that.</p>'
-                + '<p>⭐⭐⭐⭐⭐ <i>"I ordered the Infinity Dog and I can\'t stop eating!"</i> - Anonymous</p>'
-                + '<button class="popup-btn">Order a Mega Dog Now ▶</button>'
-                + '<p class="fine-print">Condiments sold separately for $14.99.<br>Hot dogs may contain traces of other, smaller hot dogs.<br>The Infinity Dog is not covered by any warranty, temporal or otherwise.</p>';
-            }
-          }
-        },
-        {
-          images: ['monkey'],
-          mid: '<strong>Are You Smarter Than A Monkey?</strong><p>Take this quirky quiz</p>',
-          btn: 'Take Quiz Now ▶',
-          popup: {
-            title: 'MonkeyIQ.net - The Ultimate Primate Challenge',
-              url: 'http://www.monkeyiq.net/quiz?difficulty=bananas',
-            body: function(img) {
-              return '<h2>🧠 Are You Smarter Than This Monkey?</h2>'
-                + '<div class="hero-img ' + img + '"></div>'
-                + '<p><b>Spoiler:</b> Probably not. This particular capuchin, known only as <b>"Dr. Bananas,"</b> scored <b>' + getRandomNumber(130, 200) + '</b> on a standardized IQ test administered under laboratory conditions.</p>'
-                + '<p>Over <b>' + getRandomNumber(40000, 90000).toLocaleString() + ' people</b> have attempted this quiz. Only <b>3%</b> beat the monkey. Dr. Bananas has been made aware of each failure individually and shows no signs of humility.</p>'
-                + '<p>The quiz covers topics including: spatial reasoning, pattern recognition, banana identification, and a lightning round where you have to open a jar before the monkey does.</p>'
-                + '<p>Our lead researcher, Dr. Linda Fairbottom, notes: "The monkey doesn\'t even try that hard. He usually finishes the test in under four minutes and then just sits there grooming himself while the human participant is still on question three."</p>'
-                + '<p>⭐⭐⭐⭐⭐<i>"This quiz is absolutely bananas."</i> - Anonymous</p>'
-                + '<button class="popup-btn">Start The Quiz ▶</button>'
-                + '<p class="fine-print">Quiz results are legally binding and will appear on your permanent record. MonkeyIQ.net is not responsible for existential crises resulting from losing to a primate. Dr. Bananas is represented by a talent agency and is unavailable for comment.</p>';
-            }
-          }
-        },
-        {
-          images: ['cat', 'cat2'],
-          mid: '<strong>Free Cats 4 You!</strong><p>Limited Time Offer</p>',
-          btn: 'Get Them Now ▶',
-          popup: {
-            title: 'FreeCats4You.org - Unlimited Felines',
-              url: 'http://www.freecatsforyou.org/claim?limit=none',
-            body: function(img) {
-              return '<h2>🐱 Claim Your FREE Cat Today!</h2>'
-                + '<div class="hero-img ' + img + '"></div>'
-                + '<p>That\'s right - <b>completely free cats</b>! No adoption fees, no background check, no questions asked. We have <b>too many cats</b> and the situation is, frankly, untenable.</p>'
-                + '<p>Each cat comes pre-loaded with the ability of knocking precisely one item off every table, 3 AM zoomies at a volume that suggests a much larger animal, and puking in the most inconvenient locations possible.</p>'
-                + '<p>You can choose between the following options:</p>'
-                + '<p>• <b>Lumbridge Longhair</b><br>'
-                + '• <b>Elden Shorthair</b><br>'
-                + '• <b>Tolkienese</b></p>'
-                + '<p>⭐⭐⭐⭐⭐ <i>"I didn\'t even order a cat, but they sent one anyway?"</i> - Anonymous</p>'
-                + '<button class="popup-btn">Claim Your Cat ▶</button>'
-                + '<p class="fine-print">All cats are non-refundable. Cats may or may not arrive. FreeCatsForYou.org is not liable for damaged furniture, shredded curtains, or dissolved relationships. By claiming a cat you acknowledge that you are not adopting the cat, the cat is adopting you, and it reserves the right to find you unacceptable.</p>';
-            }
-          }
-        },
-        {
-          images: ['pyramid'],
-          mid: '<strong>Are Pyramids From Space?</strong><p>Scientists are baffled</p>',
-          btn: 'Read More ▶',
-          popup: {
-            title: 'TruthUnveiled67.info - THEY Don\'t Want You To Know',
-            url: 'http://www.truthunveiled67.info/pyramids-alien-proof?ref=bannerad',
-            body: function(img) {
-              return '<h2>⚠️ EXPOSED: The Pyramids Were Built By Aliens</h2>'
-                + '<div class="hero-img ' + img + '"></div>'
-                + '<p>A shocking new study by the <b>Institute of Unverified Claims</b> has confirmed what many have long suspected: the Egyptian pyramids were <b>definitely not built by humans</b>.</p>'
-                + '<p>"Have you ever tried stacking rocks? It\'s really hard," said Dr. Lance Piedmont, who holds a degree in something. "There\'s simply no way ancient people could have done this without help from a <b>Type IV galactic civilization</b>."</p>'
-                + '<p>The study points to several pieces of irrefutable evidence:</p>'
-                + '<p>• Pyramids are shaped like triangles. You know what else is a triangle? <b>The Illuminati symbol.</b><br>'
-                + '• If you rearrange the letters in "PYRAMID" you get "DRY LAMP." Nobody can explain this.<br>'
-                + '• The Great Pyramid is exactly ' + getRandomNumber(200, 900) + ' miles from a Denny\'s. Coincidence?</p>'
-                + '<p>Mainstream archaeologists have dismissed the findings, calling them "not real" and "please stop emailing us." But Dr. Piedmont remains undeterred.</p>'
-                + '<p>"The truth is out there," he said, gesturing at a poster he bought at a gas station. "And it\'s shaped like a triangle."</p>'
-                + '<p><i>"I showed this article to my cat and he stared at me for a very long time. He knows something."</i> - Anonymous</p>'
-                + '<button class="popup-btn">SHARE THE TRUTH ▶</button>'
-                + '<p class="fine-print">TruthUnveiled67.info is not affiliated with any accredited institution, government agency, or reality in general.</p>';
-            }
-          }
-        },
+      var congratsOverlay = document.getElementById('congrats-overlay');
+      var congratsSkinName = document.getElementById('congrats-skin-name');
+      var congratsPreview = document.getElementById('congrats-skin-preview');
+      var congratsWait = document.getElementById('congrats-wait');
+      var confettiCanvas = document.getElementById('confetti-canvas');
+      var confettiCtx = confettiCanvas.getContext('2d');
+      var confettiParticles = [];
+      var confettiAnim = null;
+
+      var CONFETTI_COLORS = [
+        '#ff4444', '#ffaa00', '#44cc44', '#4488ff',
+        '#ff44dd', '#ffdd00', '#44dddd', '#ff8800',
+        '#aa44ff', '#88ff44'
       ];
 
-      // Track which template index is currently shown on each banner, to avoid duplicates
-      var activeTemplates = { left: -1, right: -1 };
+      var confettiInterval = null;
 
-      function drawTemplate(side) {
-        var pool = [];
-        for (var i = 0; i < bannerTemplates.length; i++) {
-          if (!dismissedTemplates[i]) pool.push(i);
-        }
-        if (pool.length === 0) return -1;
-
-        for (var i = pool.length - 1; i > 0; i--) {
-          var j = Math.floor(Math.random() * (i + 1));
-          var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
-        }
-
-        var otherSide = side === 'left' ? 'right' : 'left';
-        var pick = -1;
-        for (var k = 0; k < pool.length; k++) {
-          if (pool[k] !== activeTemplates[otherSide]) {
-            pick = pool[k];
-            break;
-          }
-        }
-        if (pick === -1) return -1;
-
-        activeTemplates[side] = pick;
-        return pick;
-      }
-
-      // Dynamically renders the banner based on templates
-      function renderBanner(bannerEl, side) {
-        var idx = drawTemplate(side);
-        if (idx === -1) return false;
-        var tpl = bannerTemplates[idx];
-        var chosenImage = pickOne(tpl.images);
-
-        bannerEl.querySelector('.banner-photo').className = 'banner-photo ' + chosenImage;
-        bannerEl.querySelector('.banner-content-mid').innerHTML = tpl.mid;
-        bannerEl.querySelector('.banner-btn').textContent = tpl.btn;
-
-        bannerEl.templateIndex = idx;
-        bannerEl.chosenImage = chosenImage;
-        return true;
-      }
-
-      // Track dismissed ad templates
-      var dismissedTemplates = {};
-      var currentPopupIndex = -1;
-
-      function allTemplatesDismissed() {
-        for (var i = 0; i < bannerTemplates.length; i++) {
-          if (!dismissedTemplates[i]) return false;
-        }
-        return true;
-      }
-
-      var skipActivated = false;
-
-      function activateSkipButton() {
-        skipActivated = true;
-        cooldownRunning = false;
-        skipButton.style.pointerEvents = 'auto';
-        skipButton.style.opacity = '1';
-        skipText.textContent = 'Skip Ad ▶';
-        skipButton.style.setProperty('--progress', '100%');
-      }
-
-      // Fake popup logic
-      function openPopup(bannerEl) {
-        var tpl = bannerTemplates[bannerEl.templateIndex];
-        var img = bannerEl.chosenImage;
-        currentPopupIndex = bannerEl.templateIndex;
-        popupTitle.textContent = tpl.popup.title;
-        popupUrl.textContent = tpl.popup.url;
-        popupBody.innerHTML = tpl.popup.body(img)
-          + '<div class="dont-show"><label><input type="checkbox" id="dont-show-check"> Please do not show this advertisement anymore.</label></div>';
-        fakePopup.classList.add('show');
-        popupIsOpen = true;
-
-        // Force-hide both banners and cancel any pending fade-respawns
-        leftPanel.classList.remove('show');
-        leftPanel.style.opacity = '1';
-        leftPanel.fading = false;
-        rightPanel.classList.remove('show');
-        rightPanel.style.opacity = '1';
-        rightPanel.fading = false;
-
-        showWarning();
-
-        var adWindowBtn = popupBody.querySelector('.popup-btn');
-        if (adWindowBtn) {
-          adWindowBtn.addEventListener('click', function() {
-            adWindowBtn.textContent = 'Processing...';
+      function addConfettiBurst(count) {
+        for (var i = 0; i < count; i++) {
+          confettiParticles.push({
+            x: Math.random() * confettiCanvas.width,
+            y: -10 - Math.random() * 80,
+            w: 4 + Math.random() * 6,
+            h: 6 + Math.random() * 10,
+            vx: -60 + Math.random() * 120,
+            vy: 80 + Math.random() * 200,
+            spin: Math.random() * 360,
+            spinRate: -180 + Math.random() * 360,
+            color: CONFETTI_COLORS[rand(CONFETTI_COLORS.length)],
+            wobble: Math.random() * Math.PI * 2,
+            wobbleSpeed: 2 + Math.random() * 4
           });
         }
       }
 
-      function closePopup() {
-        fakePopup.classList.remove('show');
-        popupIsOpen = false;
-      }
+      function spawnConfetti() {
+        confettiCanvas.width = confettiCanvas.offsetWidth;
+        confettiCanvas.height = confettiCanvas.offsetHeight;
+        confettiParticles = [];
 
-      function showWarning() {
-        warningDialog.style.display = '';
-        resumeCountdown.classList.add('hidden');
-        warningOverlay.classList.add('show');
-        warningIsOpen = true;
-        bannersPaused = true;
-        cooldownRunning = false;
-        skipButton.style.visibility = 'hidden';
-        leftPanel.classList.remove('show');
-        rightPanel.classList.remove('show');
-        stopGrandmaChat();
-        sendToParent({ type: 'pause' });
-      }
+        addConfettiBurst(150);
 
-      function dismissWarning() {
-        warningOverlay.classList.remove('show');
-        warningIsOpen = false;
-        bannersPaused = false;
-        skipButton.style.visibility = 'visible';
-        sendToParent({ type: 'play' });
-        resetCooldown();
-        deployBanners();
-        deployGrandma();
-      }
+        confettiInterval = setInterval(function() {
+          addConfettiBurst(40 + rand(30));
+        }, 800);
 
-      var warningDialog = document.getElementById('warning-dialog');
-      var warningOkBtn = warningOverlay.querySelector('.warning-ok');
-      var resumeCountdown = document.getElementById('resume-countdown');
-      var resumeNumber = document.getElementById('resume-number');
+        var lastTime = performance.now();
 
-      warningOkBtn.addEventListener('click', function() {
-        warningDialog.style.display = 'none';
-        resumeCountdown.classList.remove('hidden');
-        var count = 3;
-        resumeNumber.textContent = count;
-        var tick = setInterval(function() {
-          count--;
-          if (count <= 0) {
-            clearInterval(tick);
-            dismissWarning();
-            return;
+        function draw(now) {
+          var dt = (now - lastTime) / 1000;
+          lastTime = now;
+          confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+          // Remove particles that fell off screen
+          var kept = [];
+          for (var i = 0; i < confettiParticles.length; i++) {
+            if (confettiParticles[i].y < confettiCanvas.height + 20) kept.push(confettiParticles[i]);
           }
-          resumeNumber.textContent = count;
-        }, 1000);
-      });
+          confettiParticles = kept;
 
-      fakePopup.querySelector('.popup-close').addEventListener('click', function(e) {
-        e.stopPropagation();
-        // Check if "don't show" was ticked
-        var checkbox = document.getElementById('dont-show-check');
-        if (checkbox && checkbox.checked && currentPopupIndex >= 0) {
-          dismissedTemplates[currentPopupIndex] = true;
-          if (allTemplatesDismissed()) activateSkipButton();
-        }
-        currentPopupIndex = -1;
-        closePopup();
-      });
+          for (var i = 0; i < confettiParticles.length; i++) {
+            var p = confettiParticles[i];
+            p.x += (p.vx + Math.sin(p.wobble) * 30) * dt;
+            p.y += p.vy * dt;
+            p.vy += 60 * dt;
+            p.spin += p.spinRate * dt;
+            p.wobble += p.wobbleSpeed * dt;
 
-      // Banners reset the skip button timer & re-open themselves after 2-3 seconds
-      [leftPanel, rightPanel].forEach(function(ad) {
-        var side = ad === leftPanel ? 'left' : 'right';
-        var featureKey = ad === leftPanel ? 'leftBanner' : 'rightBanner';
-        ad.fading = false;
-        ad.addEventListener('click', function(e) {
-          if (ad.fading || bannersPaused) return;
-          if (e.target.classList.contains('banner-close')) {
-            ad.fading = true;
-            ad.style.opacity = '0';
-            setTimeout(function() {
-              if (bannersPaused || !features[featureKey]) {
-                ad.classList.remove('show');
-                ad.style.opacity = '1';
-                ad.fading = false;
-                return;
-              }
-              if (renderBanner(ad, side)) {
-                ad.style.opacity = '1';
-              } else {
-                ad.classList.remove('show');
-                ad.style.opacity = '1';
-              }
-              ad.fading = false;
-            }, getRandomNumber(2000, 2850));
-            return;
+            confettiCtx.save();
+            confettiCtx.translate(p.x, p.y);
+            confettiCtx.rotate(p.spin * Math.PI / 180);
+            confettiCtx.fillStyle = p.color;
+            confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            confettiCtx.restore();
           }
-          if (ad.templateIndex === undefined) return;
-          if (features.windowPopup) {
-            openPopup(ad);
+
+          if (confettiParticles.length > 0) {
+            confettiAnim = requestAnimationFrame(draw);
           } else {
-            // No popup - immediately dismiss this template
-            dismissedTemplates[ad.templateIndex] = true;
-            ad.fading = true;
-            ad.style.opacity = '0';
-            setTimeout(function() {
-              if (renderBanner(ad, side)) {
-                ad.style.opacity = '1';
-              } else {
-                ad.classList.remove('show');
-                ad.style.opacity = '1';
-              }
-              ad.fading = false;
-              if (allTemplatesDismissed()) activateSkipButton();
-            }, getRandomNumber(800, 1500));
+            confettiAnim = null;
+            confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
           }
+        }
+
+        confettiAnim = requestAnimationFrame(draw);
+      }
+
+      function stopConfetti() {
+        if (confettiInterval) {
+          clearInterval(confettiInterval);
+          confettiInterval = null;
+        }
+      }
+
+      var FANFARE_DURATION = 5000;
+
+      function showCongrats(idx) {
+        congratsSkinName.textContent = 'You unlocked the "' + skins[idx].name + '" skin!';
+        congratsPreview.innerHTML = '';
+        congratsPreview.appendChild(skins[idx].build());
+        congratsWait.textContent = '';
+        congratsOverlay.classList.add('show');
+        spawnConfetti();
+        playUnlockSound();
+
+        // Countdown text
+        var remaining = Math.ceil(FANFARE_DURATION / 1000);
+        congratsWait.textContent = remaining + '...';
+        var countdownTimer = setInterval(function() {
+          remaining--;
+          if (remaining <= 0) {
+            clearInterval(countdownTimer);
+            congratsWait.textContent = '';
+          } else {
+            congratsWait.textContent = remaining + '...';
+          }
+        }, 1000);
+
+        // After fanfare, transition to equip prompt
+        setTimeout(function() {
+          stopConfetti();
+          congratsOverlay.classList.remove('show');
+
+          promptSkinName.textContent = '"' + skins[idx].name + '"';
+          equipPrompt.style.display = 'block';
+          justUnlockedIndex = idx;
+          renderGrid();
+          collectionOverlay.classList.add('show');
+
+          setTimeout(function() {
+            var cells = document.querySelectorAll('.skin-cell');
+            if (cells[idx]) cells[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 50);
+        }, FANFARE_DURATION);
+      }
+
+      function send(msg) { window.top.postMessage(msg, '*'); }
+
+      function playUnlockSound() {
+        try {
+          unlockSound.volume = 0.05;
+          unlockSound.currentTime = 0;
+          unlockSound.play();
+        } catch(e) {}
+      }
+
+      function countUnlocked() {
+        var n = 0;
+        for (var k in unlocked) n++;
+        return n;
+      }
+
+      function updateBadge() {
+        badgeEl.textContent = 'Skins: ' + countUnlocked() + '/9';
+      }
+
+      function pickNewSkin() {
+        var pool = [];
+        for (var i = 0; i < skins.length; i++) {
+          if (!unlocked[i]) pool.push(i);
+        }
+        if (!pool.length) return -1;
+        return pool[rand(pool.length)];
+      }
+
+      function placeFloating() {
+        var idx = pickNewSkin();
+        if (idx === -1) {
+          floatingEl.style.display = 'none';
+          return;
+        }
+        currentFloatingIndex = idx;
+        floatingEl.innerHTML = '';
+        floatingEl.appendChild(skins[idx].build());
+        floatingEl.style.display = 'block';
+
+        var zone = rand(4);
+        var x, y;
+        if (zone === 0)      { x = 40 + rand(100);  y = 40 + rand(60); }
+        else if (zone === 1)  { x = 720 + rand(140); y = 40 + rand(60); }
+        else if (zone === 2)  { x = 40 + rand(100);  y = 360 + rand(100); }
+        else                  { x = 680 + rand(160); y = 330 + rand(120); }
+
+        floatingEl.style.left = x + 'px';
+        floatingEl.style.top = y + 'px';
+
+        startDrift(x, y);
+      }
+
+      var mouseX = -1, mouseY = -1;
+      document.addEventListener('mousemove', function(e) {
+        var rect = floatingEl.parentElement.getBoundingClientRect();
+        mouseX = e.clientX - rect.left;
+        mouseY = e.clientY - rect.top;
+      });
+
+      function startDrift(startX, startY) {
+        if (driftAnim) cancelAnimationFrame(driftAnim);
+
+        var angle = Math.random() * Math.PI * 2;
+        var speed = 40 + rand(30);
+        var vx = Math.cos(angle) * speed;
+        var vy = Math.sin(angle) * speed;
+        var curX = startX;
+        var curY = startY;
+        var spin = 0;
+        var spinSpeed = (60 + rand(120)) * (Math.random() < 0.5 ? 1 : -1);
+        var lastTime = performance.now();
+        var nextDirectionChange = 1500 + rand(2000);
+        var elapsed = 0;
+
+        function tick(now) {
+          var dt = (now - lastTime) / 1000;
+          lastTime = now;
+          elapsed += dt * 1000;
+
+          // Randomly change direction and spin
+          if (elapsed > nextDirectionChange) {
+            elapsed = 0;
+            nextDirectionChange = 1200 + rand(2500);
+            var newAngle = Math.random() * Math.PI * 2;
+            var newSpeed = 40 + rand(30);
+            vx = Math.cos(newAngle) * newSpeed;
+            vy = Math.sin(newAngle) * newSpeed;
+            spinSpeed = (60 + rand(120)) * (Math.random() < 0.5 ? 1 : -1);
+          }
+
+          // Flee from mouse cursor
+          if (mouseX >= 0) {
+            var dx = curX - mouseX;
+            var dy = curY - mouseY;
+            var dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 120 && dist > 0) {
+              var flee = (120 - dist) / 120;
+              var pushStrength = flee * 200;
+              vx += (dx / dist) * pushStrength * dt;
+              vy += (dy / dist) * pushStrength * dt;
+            }
+          }
+
+          curX += vx * dt;
+          curY += vy * dt;
+          spin += spinSpeed * dt;
+
+          if (curX < 10 || curX > 880) { vx = -vx; curX = Math.max(10, Math.min(880, curX)); }
+          if (curY < 10 || curY > 470) { vy = -vy; curY = Math.max(10, Math.min(470, curY)); }
+
+          floatingEl.style.left = curX + 'px';
+          floatingEl.style.top = curY + 'px';
+          floatingEl.style.transform = 'rotate(' + spin + 'deg)';
+
+          driftAnim = requestAnimationFrame(tick);
+        }
+
+        driftAnim = requestAnimationFrame(tick);
+      }
+
+      function stopDrift() {
+        if (driftAnim) {
+          cancelAnimationFrame(driftAnim);
+          driftAnim = null;
+        }
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.style.display = 'block';
+        setTimeout(function() { toastEl.style.display = 'none'; }, 2800);
+      }
+
+      function scheduleNext() {
+        setTimeout(function() {
+          if (!adRunning) return;
+          placeFloating();
+        }, 4000 + rand(6000));
+      }
+
+      floatingEl.addEventListener('click', function() {
+        if (currentFloatingIndex < 0) return;
+        stopDrift();
+        var idx = currentFloatingIndex;
+        unlocked[idx] = true;
+        updateBadge();
+        floatingEl.style.display = 'none';
+        pendingEquipIndex = idx;
+        send({ type: 'pause' });
+
+        showCongrats(idx);
+
+        if (countUnlocked() === requiredUnlocks) {
+          setTimeout(function() { showToast(requiredUnlocks + ' skins unlocked! Free equip is now available.'); }, FANFARE_DURATION + 400);
+        }
+      });
+
+      function tryEquip(idx) {
+        if (countUnlocked() < requiredUnlocks) {
+          premiumOverlay.classList.add('show');
+        } else {
+          doEquip(idx);
+        }
+      }
+
+      function doEquip(idx) {
+        equippedIndex = idx;
+        equippedEl.innerHTML = '';
+        equippedEl.appendChild(skins[idx].build());
+        equippedEl.style.display = 'block';
+        closeAll();
+        send({ type: 'play' });
+        scheduleNext();
+      }
+
+      function closeAll() {
+        congratsOverlay.classList.remove('show');
+        stopConfetti();
+        collectionOverlay.classList.remove('show');
+        premiumOverlay.classList.remove('show');
+        freeOverlay.classList.remove('show');
+        equipPrompt.style.display = 'none';
+        justUnlockedIndex = -1;
+      }
+
+      function resumeAfterModal() {
+        closeAll();
+        if (adRunning) send({ type: 'play' });
+        scheduleNext();
+      }
+
+      equippedEl.addEventListener('click', function() {
+        send({ type: 'success' });
+      });
+
+      document.getElementById('equip-yes').addEventListener('click', function() {
+        equipPrompt.style.display = 'none';
+        justUnlockedIndex = -1;
+        tryEquip(pendingEquipIndex);
+      });
+
+      document.getElementById('equip-no').addEventListener('click', function() {
+        equipPrompt.style.display = 'none';
+        justUnlockedIndex = -1;
+        resumeAfterModal();
+      });
+
+      badgeEl.addEventListener('click', function() {
+        justUnlockedIndex = -1;
+        equipPrompt.style.display = 'none';
+        renderGrid();
+        collectionOverlay.classList.add('show');
+      });
+
+      function renderGrid() {
+        var grid = document.getElementById('skin-grid');
+        grid.innerHTML = '';
+        document.getElementById('collection-count').textContent = countUnlocked() + '/9';
+
+        for (var i = 0; i < skins.length; i++) {
+          var cell = document.createElement('div');
+          cell.className = 'skin-cell' + (unlocked[i] ? '' : ' locked')
+            + (i === justUnlockedIndex ? ' just-unlocked' : '');
+
+          if (unlocked[i]) {
+            cell.appendChild(skins[i].build());
+
+            var label = document.createElement('div');
+            label.className = 'skin-label';
+            label.textContent = skins[i].name;
+            cell.appendChild(label);
+
+            var btn = document.createElement('button');
+            btn.className = 'equip-btn' + (equippedIndex === i ? ' equipped' : '');
+            btn.textContent = equippedIndex === i ? 'Equipped' : 'Equip';
+
+            if (equippedIndex !== i) {
+              btn.addEventListener('click', (function(idx) {
+                return function() {
+                  pendingEquipIndex = idx;
+                  collectionOverlay.classList.remove('show');
+                  tryEquip(idx);
+                };
+              })(i));
+            }
+            cell.appendChild(btn);
+          } else {
+            var q = makeBtn('?');
+            css(q, { font: 'bold 20px/1 Georgia, serif', color: '#555', padding: '6px 14px' });
+            cell.appendChild(q);
+          }
+
+          grid.appendChild(cell);
+        }
+      }
+
+      document.getElementById('close-collection').addEventListener('click', resumeAfterModal);
+
+      var payAttempts = 0;
+      var payErrors = [
+        'Transaction declined. Please try again.',
+        'Network timeout. Please retry.',
+        'Unexpected error (0x80004005).',
+        'Insufficient funds.',
+      ];
+
+      document.getElementById('pay-btn').addEventListener('click', function() {
+        var btn = this;
+        btn.textContent = 'Processing...';
+        btn.style.pointerEvents = 'none';
+
+        setTimeout(function() {
+          document.getElementById('pay-error').textContent =
+            payErrors[payAttempts % payErrors.length];
+          payAttempts++;
+          btn.textContent = 'Retry ($4.99)';
+          btn.style.pointerEvents = '';
+        }, 1500 + rand(1000));
+      });
+
+      document.getElementById('free-tier-btn').addEventListener('click', function() {
+        premiumOverlay.classList.remove('show');
+        freeOverlay.classList.add('show');
+      });
+
+      document.getElementById('close-free').addEventListener('click', resumeAfterModal);
+
+      [collectionOverlay, premiumOverlay, freeOverlay].forEach(function(ov) {
+        ov.addEventListener('click', function(e) {
+          if (e.target === ov) resumeAfterModal();
         });
       });
 
-      // Only right banner X resets cooldown
-      rightPanel.addEventListener('click', function(e) {
-        if (!e.target.classList.contains('banner-close')) return;
-        resetCooldown();
+      // Cheat codes
+      var cheatBuffer = '';
+      var unlockCode = 'allyourskinsarebelongtous';
+      var resetCode = 'resetplease';
+      document.addEventListener('keydown', function(e) {
+        if (e.key.length !== 1) return;
+        cheatBuffer += e.key.toLowerCase();
+        if (cheatBuffer === unlockCode) {
+          cheatBuffer = '';
+          for (var i = 0; i < skins.length; i++) unlocked[i] = true;
+          updateBadge();
+          showToast('All skins unlocked!');
+        }
+        if (cheatBuffer === resetCode) {
+          cheatBuffer = '';
+          for (var i = 0; i < skins.length; i++) unlocked[i] = false;
+          updateBadge();
+          showToast('All skins reset!');
+        }
       });
 
-      function shuffleArray(arr) {
-        for (var i = arr.length - 1; i > 0; i--) {
-          var j = Math.floor(Math.random() * (i + 1));
-          var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
-        }
-        return arr;
-      }
-
-      var shuffledGrandmaLines = shuffleArray(grandmaLines.slice());
-
-      // Grandma chat logic
-      function addGrandmaBubble(text, isUser) {
-        var bubble = document.createElement('div');
-        bubble.className = 'chat-bubble' + (isUser ? ' user' : '');
-        bubble.textContent = text;
-        grandmaMessages.appendChild(bubble);
-        grandmaMessages.scrollTop = grandmaMessages.scrollHeight;
-      }
-
-      function getNextGrandmaLine() {
-        if (grandmaLineIndex >= shuffledGrandmaLines.length) {
-          grandmaLineIndex = 0;
-          shuffledGrandmaLines = shuffleArray(grandmaLines.slice());
-        }
-        return shuffledGrandmaLines[grandmaLineIndex++];
-      }
-
-      function sendUserMessage() {
-        var text = grandmaInput.value.trim();
-        if (!text) return;
-        grandmaInput.value = '';
-        addGrandmaBubble(text, true);
-        resetCooldown();
-
-        var containsSkip = text.toLowerCase().indexOf('skip') !== -1;
-        var containsICUP = text.toLowerCase().replace(/\s/g, "").indexOf('icup') !== -1;
-        setTimeout(function() {
-          if (!grandmaActive) return;
-
-          // If you ask the grandma for a skip button, she'll give you one
-          if (containsSkip) {
-            var bubble = document.createElement('div');
-            bubble.className = 'chat-bubble';
-            bubble.innerHTML = 'Of course sweetie, try this <a class="skip-link" href="#">skip button</a>.';
-            grandmaMessages.appendChild(bubble);
-            grandmaMessages.scrollTop = grandmaMessages.scrollHeight;
-            bubble.querySelector('.skip-link').addEventListener('click', function(e) {
-              e.preventDefault();
-              sendToParent({ type: 'success' });
-            });
-          // I had to
-          } else if (containsICUP) {
-            var bubble = document.createElement('div');
-            bubble.className = 'chat-bubble';
-            bubble.innerHTML = 'Disgusting.';
-            grandmaMessages.appendChild(bubble);
-            grandmaMessages.scrollTop = grandmaMessages.scrollHeight;
-          } else {
-            addGrandmaBubble(getNextGrandmaLine(), false);
-          }
-        }, getRandomNumber(2500, 5000));
-      }
-
-      function startGrandmaChat() {
-        grandmaActive = true;
-        grandmaMessages.innerHTML = '';
-        grandmaLineIndex = 0;
-        shuffledGrandmaLines = shuffleArray(grandmaLines.slice());
-        // Pick a random granny
-        var profile = pickOne(grandmaProfiles);
-        grandmaPhoto.style.backgroundImage = 'url(' + profile.image + ')';
-        grandmaNameEl.textContent = profile.name;
-        // Opening message
-        addGrandmaBubble(getNextGrandmaLine(), false);
-      }
-
-      function stopGrandmaChat() {
-        grandmaActive = false;
-        grandmaChat.classList.remove('show');
-      }
-
-      grandmaChat.querySelector('.close').addEventListener('click', function(e) {
-        e.stopPropagation();
-        stopGrandmaChat();
-        resetCooldown();
-      });
-
-      grandmaSend.addEventListener('click', function() {
-        sendUserMessage();
-      });
-
-      grandmaInput.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') sendUserMessage();
-      });
-
-      var grandmaInterval = null;
-
-      function deployGrandma() {
-        if (!features.grandmaChat) return;
-        if (grandmaInterval) clearInterval(grandmaInterval);
-        grandmaInterval = setInterval(function() {
-          if (bannersPaused || grandmaActive) return;
-          grandmaChat.classList.add('show');
-          startGrandmaChat();
-        }, getRandomNumber(2000, 5000));
-      }
-
-      function deployBanners() {
-        if (features.leftBanner) {
-          setTimeout(function() {
-            if (renderBanner(leftPanel, 'left')) {
-              leftPanel.classList.add('show');
-            }
-          }, getRandomNumber(500, 1400));
-        }
-
-        if (features.rightBanner) {
-          setTimeout(function() {
-            if (renderBanner(rightPanel, 'right')) {
-              rightPanel.classList.add('show');
-            }
-          }, getRandomNumber(1500, 2750));
-        }
-      }
+      updateBadge();
 
       window.addEventListener('message', function(event) {
         if (!event.data || !event.data.type) return;
+
         if (event.data.type === 'adStarted') {
-          adStarted = true;
-          startCooldown();
-          deployBanners();
-          deployGrandma();
+          adRunning = true;
+          setTimeout(placeFloating, 1500 + rand(2000));
         }
-        
+
         if (event.data.type === 'adFinished') {
-          sendToParent({ type: 'fail' });
+          send({ type: 'fail' });
         }
       });
+
     })(window, document);
   </script>
 </body>
